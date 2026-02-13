@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPIU | Gestão Operacional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-deep: #064e3b;
+            --verde-medio: #065f46;
+            --verde-grad: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+            --bg: #f0fdf4;
+            --card: #ffffff;
+            --texto: #064e3b;
+            --branco: #ffffff;
+            --sucesso: #10b981;
+            --perigo: #991b1b;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--texto); margin: 0; padding-bottom: 60px; }
+
+        header {
+            background: var(--verde-grad); padding: 20px 25px; display: flex; 
+            justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            color: var(--branco);
+        }
+        .logo { font-weight: 800; font-size: 1.6rem; letter-spacing: -1px; }
+
+        /* NAV RESTRITA */
+        nav#nav-adm {
+            display: none; /* Escondido por padrão */
+            background: var(--branco); padding: 12px;
+            border-bottom: 2px solid #d1fae5; flex-wrap: wrap; gap: 10px; justify-content: center;
+        }
+        .nav-link {
+            padding: 12px 20px; border-radius: 8px; border: 1px solid #d1fae5; background: var(--branco);
+            font-size: 0.85rem; font-weight: 700; cursor: pointer; color: var(--verde-medio); transition: 0.3s;
+        }
+        .nav-link.active { background: var(--verde-grad); color: var(--branco); border: none; transform: translateY(-2px); }
+
+        main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+
+        .card { background: var(--card); border-radius: 15px; padding: 30px; box-shadow: 0 8px 20px rgba(6, 78, 59, 0.05); margin-bottom: 25px; border: 1px solid #d1fae5; }
+        h2 { margin-top: 0; font-size: 1.2rem; font-weight: 800; margin-bottom: 25px; color: var(--verde-deep); border-left: 5px solid var(--verde-medio); padding-left: 15px; }
+        
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-size: 0.7rem; font-weight: 800; color: var(--verde-medio); text-transform: uppercase; }
+        
+        input, select { padding: 14px; border: 2px solid #ecfdf5; border-radius: 10px; font-size: 0.95rem; outline: none; background: #f9fafb; color: var(--verde-deep); transition: 0.3s; width: 100%; }
+        input:focus, select:focus { border-color: var(--verde-medio); background: var(--branco); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1); }
+
+        .check-item { display: flex; align-items: center; gap: 10px; background: #f0fdf4; padding: 15px; border-radius: 10px; cursor: pointer; border: 2px solid transparent; }
+        .check-item input { width: 20px; height: 20px; accent-color: var(--verde-deep); }
+
+        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid #d1fae5; }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; background: var(--branco); }
+        th { background: #f0fdf4; padding: 16px; text-align: left; font-size: 0.75rem; color: var(--verde-deep); font-weight: 800; text-transform: uppercase; }
+        td { padding: 16px; border-bottom: 1px solid #ecfdf5; font-size: 0.9rem; }
+
+        .btn-main { width: 100%; padding: 18px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .btn-verde { background: var(--verde-grad); color: var(--branco); }
+        .btn-sm { padding: 8px 12px; border-radius: 6px; border: none; font-size: 0.7rem; cursor: pointer; font-weight: 700; color: var(--branco); text-transform: uppercase; }
+
+        .modal { position: fixed; inset: 0; background: rgba(6, 78, 59, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .modal-card { background: var(--branco); width: 100%; max-width: 800px; padding: 40px; border-radius: 20px; max-height: 90vh; overflow-y: auto; }
+
+        #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); padding: 16px 32px; border-radius: 12px; font-weight: 700; display: none; z-index: 2000; color: var(--branco); animation: slideUp 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { bottom: -50px; } to { bottom: 30px; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">SPIU</div>
+    <div>
+        <button id="btn-login-adm" class="btn-sm" style="background:var(--branco); color:var(--verde-deep)" onclick="abrirModal('modal-auth')">ACESSO ADM</button>
+        <button id="btn-sair-adm" class="btn-sm" style="background:var(--perigo); display:none" onclick="sairAdm()">SAIR</button>
+    </div>
+</header>
+
+<nav id="nav-adm">
+    <button class="nav-link active" id="n-ponto" onclick="navegar('ponto')">PONTO</button>
+    <button class="nav-link" id="n-cadastro" onclick="navegar('cadastro')">CADASTRO</button>
+    <button class="nav-link" id="n-associados" onclick="navegar('associados')">ASSOCIADOS</button>
+    <button class="nav-link" id="n-relatorios" onclick="navegar('relatorios')">RELATÓRIOS</button>
+</nav>
+
+<div id="modal-auth" class="modal">
+    <div class="modal-card" style="max-width: 380px; text-align: center;">
+        <h2>ÁREA RESTRITA</h2>
+        <p style="font-size: 0.8rem; margin-bottom: 20px; color: #666;">Insira a senha para liberar as funções de gerenciamento.</p>
+        <input type="password" id="pass-adm" placeholder="Senha ADM" style="text-align:center; margin-bottom: 20px;">
+        <button class="btn-main btn-verde" onclick="loginAdm()">DESBLOQUEAR</button>
+        <button onclick="fecharModal('modal-auth')" style="margin-top:15px; border:none; background:none; color:var(--verde-medio); cursor:pointer;">VOLTAR</button>
+    </div>
+</div>
+
+<div id="modal-edit" class="modal">
+    <div class="modal-card">
+        <h2 id="edit-title">ALTERAR INFORMAÇÕES</h2>
+        <div id="edit-form-content" class="grid-form"></div>
+        <div style="margin-top: 30px; display: flex; gap: 10px;">
+            <button id="btn-save-global" class="btn-main btn-verde">SALVAR TUDO</button>
+            <button onclick="fecharModal('modal-edit')" class="btn-main" style="background:#ddd; color:#333">CANCELAR</button>
+        </div>
+    </div>
+</div>
+
+<main>
+    <div id="sec-ponto" class="section active">
+        <div class="card">
+            <h2>PONTO DIÁRIO</h2>
+            <div class="grid-form">
+                <div class="form-group"><label>FUNÇÃO</label><select id="p-fun" onchange="cascataPonto()"><option value="">SELECIONE...</option><option>ENCARREGADO</option><option>MOTORISTA</option><option>OPERADOR</option><option>RASTELEIRO</option><option>MESISTA</option><option>AJUDANTE</option></select></div>
+                <div class="form-group"><label>NOME</label><select id="p-nom" disabled><option>AGUARDANDO...</option></select></div>
+                <div class="form-group"><label>DATA</label><input type="date" id="p-dat"></div>
+                <div class="form-group"><label>REGIÃO</label><select id="p-reg"><option>LESTE</option><option>SUL</option></select></div>
+                <div class="form-group"><label>MOTORISTA RESPONSÁVEL</label><select id="p-mot-vinculo"><option value="">NENHUM</option></select></div>
+                <div class="form-group" style="justify-content:center;"><label class="check-item"><input type="checkbox" id="p-aca" onchange="travaEquipe('ponto')"> ACABADORA</label></div>
+            </div>
+            <button class="btn-main btn-verde" style="margin-top:25px" onclick="salvarPonto()">REGISTRAR PRESENÇA</button>
+        </div>
+    </div>
+
+    <div id="sec-cadastro" class="section">
+        <div class="card">
+            <h2>CADASTRAR NOVO ASSOCIADO</h2>
+            <div class="grid-form">
+                <div class="form-group"><label>NOME COMPLETO</label><input type="text" id="c-nom"></div>
+                <div class="form-group"><label>CPF</label><input type="text" id="c-cpf"></div>
+                <div class="form-group"><label>FUNÇÃO</label><select id="c-fun"><option>ENCARREGADO</option><option>MOTORISTA</option><option>OPERADOR</option><option>RASTELEIRO</option><option>MESISTA</option><option>AJUDANTE</option></select></div>
+                <div class="form-group"><label>VÍNCULO</label><select id="c-vin"><option>REGISTRADO</option><option>DIARISTA</option></select></div>
+                <div class="form-group"><label>ZONA HABITUAL</label><select id="c-zon"><option>LESTE</option><option>SUL</option></select></div>
+                <div class="form-group"><label>PERÍODO HABITUAL</label><select id="c-per"><option>DIURNO</option><option>NOTURNO</option></select></div>
+                <div class="form-group"><label>VALOR VIRADA</label><input type="number" id="c-vir"></div>
+            </div>
+            <button class="btn-main btn-verde" style="margin-top:25px" onclick="salvarCadastro()">SALVAR NO SISTEMA</button>
+        </div>
+    </div>
+
+    <div id="sec-associados" class="section">
+        <div class="card">
+            <h2>LISTA DE ASSOCIADOS</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>NOME</th><th>FUNÇÃO</th><th>ZONA</th><th>PERÍODO</th><th>VÍNCULO</th><th>VALOR</th><th>AÇÕES</th></tr></thead>
+                    <tbody id="tab-associados"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="sec-relatorios" class="section">
+        <div class="card">
+            <h2>RELATÓRIO DE PRESENÇA E VIRADA</h2>
+            <div class="grid-form">
+                <div class="form-group"><label>FILTRAR DATA</label><input type="date" id="f-dat" onchange="gerarRelatorio()"></div>
+                <div class="form-group"><label>FILTRAR REGIÃO</label><select id="f-reg" onchange="gerarRelatorio()"><option value="">TODAS</option><option>LESTE</option><option>SUL</option></select></div>
+            </div>
+        </div>
+        <div class="card" style="padding:0; overflow:hidden;">
+            <div class="table-wrapper" style="border:none;">
+                <table>
+                    <thead><tr><th>NOME</th><th>STATUS</th><th>REGIÃO</th><th>MOTORISTA</th><th>ACABADORA</th><th>VIRADA</th><th>AÇÕES</th></tr></thead>
+                    <tbody id="tab-relatorio"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('spi_db') || '[]');
+    let logs = JSON.parse(localStorage.getItem('spi_logs') || '[]');
+    let admAtivo = sessionStorage.getItem('spi_adm') === 'true';
+
+    // --- SEGURANÇA ADM ---
+    function loginAdm() {
+        if(document.getElementById('pass-adm').value === "SPIU1234") {
+            admAtivo = true; sessionStorage.setItem('spi_adm', 'true');
+            verificarStatusAdm(); 
+            fecharModal('modal-auth'); 
+            toast("ADM AUTENTICADO", "var(--sucesso)");
+        } else { toast("SENHA INCORRETA", "var(--perigo)"); }
+    }
+
+    function sairAdm() { 
+        sessionStorage.removeItem('spi_adm'); 
+        location.reload(); 
+    }
+
+    function verificarStatusAdm() {
+        if(admAtivo) {
+            document.getElementById('nav-adm').style.display = 'flex';
+            document.getElementById('btn-login-adm').style.display = 'none';
+            document.getElementById('btn-sair-adm').style.display = 'block';
+        } else {
+            document.getElementById('nav-adm').style.display = 'none';
+        }
+    }
+
+    // --- NAVEGAÇÃO ---
+    function navegar(id) {
+        // Bloqueio extra via JS para seções restritas
+        if(!admAtivo && id !== 'ponto') {
+            toast("ACESSO NEGADO", "var(--perigo)");
+            return;
+        }
+
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        document.getElementById('sec-' + id).classList.add('active');
+        if(document.getElementById('n-' + id)) document.getElementById('n-' + id).classList.add('active');
+        
+        if(id === 'associados') renderAssociados();
+        if(id === 'relatorios') gerarRelatorio();
+        if(id === 'ponto') preencherMotoristas('p-mot-vinculo');
+    }
+
+    // --- LÓGICA DE FORMULÁRIO ---
+    function preencherMotoristas(selId, selecionado = "") {
+        const sel = document.getElementById(selId);
+        const motoristas = db.filter(a => a.funcao === 'MOTORISTA');
+        sel.innerHTML = '<option value="">NENHUM</option>' + 
+            motoristas.map(m => `<option value="${m.nome}" ${m.nome === selecionado ? 'selected' : ''}>${m.nome}</option>`).join('');
+    }
+
+    function travaEquipe(prefixo) {
+        const isAca = document.getElementById(prefixo === 'ponto' ? 'p-aca' : 'ed-aca').checked;
+        const selMot = document.getElementById(prefixo === 'ponto' ? 'p-mot-vinculo' : 'ed-mot-vinculo');
+        if(isAca) { selMot.value = ""; selMot.disabled = true; } 
+        else { selMot.disabled = false; }
+    }
+
+    function cascataPonto() {
+        const f = document.getElementById('p-fun').value;
+        const sel = document.getElementById('p-nom');
+        if(!f) { sel.disabled = true; return; }
+        const lista = db.filter(a => a.funcao === f);
+        sel.innerHTML = lista.map(a => `<option value="${a.nome}">${a.nome}</option>`).join('');
+        sel.disabled = false;
+    }
+
+    // --- CADASTRO E RELATÓRIO ---
+    function salvarCadastro() {
+        const n = document.getElementById('c-nom').value;
+        if(!n) return toast("NOME OBRIGATÓRIO", "var(--perigo)");
+        db.push({
+            id: Date.now(), nome: n.toUpperCase(), cpf: document.getElementById('c-cpf').value,
+            funcao: document.getElementById('c-fun').value, vinculo: document.getElementById('c-vin').value,
+            zonaH: document.getElementById('c-zon').value, periodoH: document.getElementById('c-per').value,
+            virada: document.getElementById('c-vir').value || "0"
+        });
+        localStorage.setItem('spi_db', JSON.stringify(db));
+        toast("CADASTRADO COM SUCESSO", "var(--sucesso)"); limpar();
+    }
+
+    function salvarPonto() {
+        const n = document.getElementById('p-nom').value;
+        const d = document.getElementById('p-dat').value;
+        if(!n || !d) return toast("PREENCHA NOME E DATA", "var(--perigo)");
+        
+        logs.push({
+            idLog: Date.now(), nome: n, 
+            data: new Date(d + "T12:00:00").toLocaleDateString('pt-BR'),
+            regiao: document.getElementById('p-reg').value,
+            motorista: document.getElementById('p-mot-vinculo').value || "NENHUM",
+            acabadora: document.getElementById('p-aca').checked ? "SIM" : "NÃO",
+            virada: "NÃO"
+        });
+        localStorage.setItem('spi_logs', JSON.stringify(logs));
+        toast("PRESENÇA REGISTRADA", "var(--sucesso)"); limpar();
+    }
+
+    function gerarRelatorio() {
+        const dBusca = document.getElementById('f-dat').value ? new Date(document.getElementById('f-dat').value + "T12:00:00").toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR');
+        const fR = document.getElementById('f-reg').value;
+
+        document.getElementById('tab-relatorio').innerHTML = db.map(a => {
+            const p = logs.find(l => l.nome === a.nome && l.data === dBusca);
+            if(fR && p && p.regiao !== fR) return '';
+            
+            return `<tr>
+                <td><strong>${a.nome}</strong></td>
+                <td><span style="color:${p ? 'var(--sucesso)' : 'var(--perigo)'}; font-weight:800">${p ? 'PRESENTE' : 'AUSENTE'}</span></td>
+                <td>${p ? p.regiao : '--'}</td>
+                <td>${p ? p.motorista : '--'}</td>
+                <td>${p ? p.acabadora : '--'}</td>
+                <td>${p ? p.virada : '--'}</td>
+                <td>
+                    <button class="btn-sm" style="background:var(--verde-deep)" onclick="alterarTudoRelatorio('${a.nome}', '${dBusca}')">ALTERAR TUDO</button>
+                    ${p ? `<button class="btn-sm" style="background:var(--perigo); margin-left:5px" onclick="removerPonto(${p.idLog})">AUSÊNCIA</button>` : ''}
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function alterarTudoRelatorio(nome, dataStr) {
+        const idx = logs.findIndex(l => l.nome === nome && l.data === dataStr);
+        const p = idx !== -1 ? logs[idx] : null;
+        const dataIso = dataStr.split('/').reverse().join('-');
+
+        document.getElementById('edit-title').innerText = "EDITAR: " + nome;
+        document.getElementById('edit-form-content').innerHTML = `
+            <div class="form-group"><label>DATA</label><input type="date" id="ed-rel-dat" value="${dataIso}"></div>
+            <div class="form-group"><label>REGIÃO</label><select id="ed-rel-reg"><option ${p?.regiao=='LESTE'?'selected':''}>LESTE</option><option ${p?.regiao=='SUL'?'selected':''}>SUL</option></select></div>
+            <div class="form-group"><label>MOTORISTA RESPONSÁVEL</label><select id="ed-mot-vinculo"></select></div>
+            <div class="form-group" style="justify-content:center;"><label class="check-item"><input type="checkbox" id="ed-aca" ${p?.acabadora=='SIM'?'checked':''} onchange="travaEquipe('edit')"> ACABADORA</label></div>
+            <div class="form-group"><label>VIRADA</label><select id="ed-rel-vir"><option ${p?.virada=='NÃO'?'selected':''}>NÃO</option><option ${p?.virada=='SIM'?'selected':''}>SIM</option></select></div>
+        `;
+        preencherMotoristas('ed-mot-vinculo', p?.motorista);
+        travaEquipe('edit');
+        abrirModal('modal-edit');
+
+        document.getElementById('btn-save-global').onclick = () => {
+            const novoPonto = {
+                idLog: p ? p.idLog : Date.now(), nome,
+                data: new Date(document.getElementById('ed-rel-dat').value + "T12:00:00").toLocaleDateString('pt-BR'),
+                regiao: document.getElementById('ed-rel-reg').value,
+                motorista: document.getElementById('ed-mot-vinculo').value || "NENHUM",
+                acabadora: document.getElementById('ed-aca').checked ? "SIM" : "NÃO",
+                virada: document.getElementById('ed-rel-vir').value
+            };
+            if(p) logs[idx] = novoPonto; else logs.push(novoPonto);
+            localStorage.setItem('spi_logs', JSON.stringify(logs));
+            fecharModal('modal-edit'); gerarRelatorio(); toast("INFORMAÇÕES SALVAS", "var(--sucesso)");
+        };
+    }
+
+    function renderAssociados() {
+        document.getElementById('tab-associados').innerHTML = db.map((a, i) => `
+            <tr>
+                <td><strong>${a.nome}</strong></td><td>${a.funcao}</td><td>${a.zonaH}</td><td>${a.periodoH}</td><td>${a.vinculo}</td><td>R$ ${a.virada}</td>
+                <td>
+                    <button class="btn-sm" style="background:var(--verde-medio)" onclick="alterarAssociado(${i})">EDITAR</button>
+                    <button class="btn-sm" style="background:var(--perigo); margin-left:5px" onclick="excluirAssociado(${i})">EXCLUIR</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function alterarAssociado(i) {
+        const a = db[i];
+        document.getElementById('edit-title').innerText = "EDITAR CADASTRO";
+        document.getElementById('edit-form-content').innerHTML = `
+            <div class="form-group"><label>NOME</label><input type="text" id="ea-nom" value="${a.nome}"></div>
+            <div class="form-group"><label>FUNÇÃO</label><select id="ea-fun"><option ${a.funcao=='ENCARREGADO'?'selected':''}>ENCARREGADO</option><option ${a.funcao=='MOTORISTA'?'selected':''}>MOTORISTA</option><option ${a.funcao=='OPERADOR'?'selected':''}>OPERADOR</option><option ${a.funcao=='RASTELEIRO'?'selected':''}>RASTELEIRO</option><option ${a.funcao=='MESISTA'?'selected':''}>MESISTA</option><option ${a.funcao=='AJUDANTE'?'selected':''}>AJUDANTE</option></select></div>
+            <div class="form-group"><label>ZONA HABITUAL</label><select id="ea-zon"><option ${a.zonaH=='LESTE'?'selected':''}>LESTE</option><option ${a.zonaH=='SUL'?'selected':''}>SUL</option></select></div>
+            <div class="form-group"><label>PERÍODO HABITUAL</label><select id="ea-per"><option ${a.periodoH=='DIURNO'?'selected':''}>DIURNO</option><option ${a.periodoH=='NOTURNO'?'selected':''}>NOTURNO</option></select></div>
+            <div class="form-group"><label>VALOR VIRADA</label><input type="number" id="ea-vir" value="${a.virada}"></div>
+        `;
+        abrirModal('modal-edit');
+        document.getElementById('btn-save-global').onclick = () => {
+            db[i].nome = document.getElementById('ea-nom').value.toUpperCase();
+            db[i].funcao = document.getElementById('ea-fun').value;
+            db[i].zonaH = document.getElementById('ea-zon').value;
+            db[i].periodoH = document.getElementById('ea-per').value;
+            db[i].virada = document.getElementById('ea-vir').value;
+            localStorage.setItem('spi_db', JSON.stringify(db));
+            fecharModal('modal-edit'); renderAssociados(); toast("CADASTRO ATUALIZADO", "var(--sucesso)");
+        };
+    }
+
+    function removerPonto(id) {
+        if(confirm("REMOVER PRESENÇA?")) {
+            logs = logs.filter(l => l.idLog !== id);
+            localStorage.setItem('spi_logs', JSON.stringify(logs));
+            gerarRelatorio();
+            toast("REMOVIDO", "var(--perigo)");
+        }
+    }
+    function excluirAssociado(i) {
+        if(confirm("EXCLUIR DEFINITIVAMENTE?")) {
+            db.splice(i, 1);
+            localStorage.setItem('spi_db', JSON.stringify(db));
+            renderAssociados();
+            toast("REMOVIDO", "var(--perigo)");
+        }
+    }
+
+    function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
+    function toast(m, c) { const el = document.getElementById('toast'); el.innerText = m; el.style.background = c; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 3000); }
+    function limpar() { 
+        document.querySelectorAll('main input').forEach(i => i.value = ""); 
+        document.getElementById('p-dat').valueAsDate = new Date();
+    }
+
+    // Inicialização
+    verificarStatusAdm();
+    document.getElementById('p-dat').valueAsDate = new Date();
+    document.getElementById('f-dat').valueAsDate = new Date();
+    preencherMotoristas('p-mot-vinculo');
+</script>
+</body>
+</html>
